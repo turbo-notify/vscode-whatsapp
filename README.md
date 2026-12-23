@@ -29,7 +29,7 @@ The same server works in other agents and editors. See the [setup pages](https:/
 
 ## Privacy
 
-The extension has no settings, collects nothing and makes no network call of its own. It only tells VS Code the address of the server, `https://mcp.turbonotify.com`. What the server keeps is described in the [privacy page](https://turbonotify.com/en/privacy).
+The extension has no settings, collects nothing and makes no network call of its own. It only tells VS Code the address of the server, `https://mcp.turbonotify.com`. What the server keeps is described in the [privacy page](https://turbonotify.com/en/legal/privacy-policy).
 
 ## About
 
