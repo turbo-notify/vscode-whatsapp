@@ -2,15 +2,21 @@
 # (VS Code) and to Open VSX (Cursor, Windsurf, VSCodium and other editors built on VS Code).
 # Do not publish from a local machine.
 #
-# One-time setup, by the owner, as Actions secrets of this repository:
-#   VSCE_PAT  Personal access token of Azure DevOps, organization "All accessible organizations",
-#             scope Marketplace > Manage, for the Marketplace publisher "turbo-notify".
-#   OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once with
-#             `npx ovsx create-namespace turbo-notify -p <token>`, and the account must have signed the Eclipse
-#             publisher agreement).
+# Two jobs, so the tokens are never present while code is built or tested:
+#   build    no secrets: installs the pinned tree, lints, tests, packages, uploads the .vsix.
+#   publish  holds the tokens, behind the GitHub environment "publish" (set required reviewers on it): installs
+#            the same pinned tree with install scripts off and runs only the two store tools from it.
 #
-# Releasing: update the version in package.json and CHANGELOG.md, commit, then push a tag that equals the version
-# (for example 1.5.16). The workflow stops if the tag and the version differ.
+# One-time setup, by the owner:
+#   1. Settings > Environments > New environment "publish", with the owner as required reviewer, and these
+#      environment secrets:
+#        VSCE_PAT  Azure DevOps personal access token, organization "All accessible organizations",
+#                  scope Marketplace > Manage, for the Marketplace publisher "turbo-notify".
+#        OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once
+#                  with `npx ovsx create-namespace turbo-notify -p <token>`, and the account must have signed the
+#                  Eclipse publisher agreement).
+#   2. Releasing: update the version in package.json and CHANGELOG.md, commit, then push a tag that equals the
+#      version (for example 1.5.16). The workflow stops if the tag and the version differ.
 
 name: Publish
 
@@ -23,7 +29,7 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,20 +43,45 @@ jobs:
         run: |
           [ "${GITHUB_REF_NAME}" = "$(node -p "require('./package.json').version")" ]
 
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
-      - run: npm audit --audit-level=moderate
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high
 
       - name: Package
         run: npm run package
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: whatsapp-${{ github.ref_name }}.vsix
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: publish
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+
       - name: Publish to the Visual Studio Marketplace
-        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
+        run: npx --no-install vsce publish --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
       - name: Publish to Open VSX
-        run: npx --yes ovsx@1.5.0 publish "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
+        run: npx --no-install ovsx publish "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}

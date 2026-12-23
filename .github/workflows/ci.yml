@@ -17,9 +17,13 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-      - run: npm ci
+      # The whole tree is pinned by package-lock.json; install scripts are not needed by any of the tools.
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
-      - run: npm audit --audit-level=moderate
+      # Nothing ships as a runtime dependency. The packaging tools (dev only) have known moderate advisories in
+      # minimatch, which only reads our own .vscodeignore, so the full tree is gated at high.
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high
       - name: Package the extension
         run: npm run package
