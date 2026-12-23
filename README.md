@@ -2,7 +2,7 @@
 
 Send and read WhatsApp messages from your own number, right in VS Code agent chat. Ask the agent to answer a customer, send a reminder, read a group or check whether a message was delivered. It works on the WhatsApp number you link to your [Turbo Notify](https://turbonotify.com) account.
 
-**No API key.** You sign in with your account in the browser, once. Messages leave from your own number, not from a shared bot.
+**No API key.** You sign in with your account in the browser. VS Code keeps the connection while you use it, and after 90 days without use you sign in again. Messages leave from your own number, not from a shared bot.
 
 ## Get started
 
