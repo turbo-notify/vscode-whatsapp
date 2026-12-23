@@ -1,0 +1,56 @@
+# Publishes the extension when a version tag is pushed: the same .vsix goes to the Visual Studio Marketplace
+# (VS Code) and to Open VSX (Cursor, Windsurf, VSCodium and other editors built on VS Code).
+# Do not publish from a local machine.
+#
+# One-time setup, by the owner, as Actions secrets of this repository:
+#   VSCE_PAT  Personal access token of Azure DevOps, organization "All accessible organizations",
+#             scope Marketplace > Manage, for the Marketplace publisher "turbo-notify".
+#   OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once with
+#             `npx ovsx create-namespace turbo-notify -p <token>`, and the account must have signed the Eclipse
+#             publisher agreement).
+#
+# Releasing: update the version in package.json and CHANGELOG.md, commit, then push a tag that equals the version
+# (for example 1.5.16). The workflow stops if the tag and the version differ.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: The tag must equal the package version
+        run: |
+          [ "${GITHUB_REF_NAME}" = "$(node -p "require('./package.json').version")" ]
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+
+      - name: Package
+        run: npm run package
+
+      - name: Publish to the Visual Studio Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      - name: Publish to Open VSX
+        run: npx --yes ovsx@1.5.0 publish "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

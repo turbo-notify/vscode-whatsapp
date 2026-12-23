@@ -1,0 +1,62 @@
+{
+  "name": "whatsapp",
+  "displayName": "WhatsApp by Turbo Notify",
+  "description": "Send and read WhatsApp messages from your own number in VS Code agent chat: answer customers, send reminders, read groups. Sign in with your account, no API key.",
+  "version": "1.5.15",
+  "publisher": "turbo-notify",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://docs.turbonotify.com/en/agents/vscode/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/turbo-notify/vscode-whatsapp.git"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "whatsapp",
+    "whatsapp api",
+    "whatsapp mcp",
+    "whatsapp business",
+    "send whatsapp message",
+    "whatsapp bot",
+    "mcp",
+    "ai agent",
+    "copilot",
+    "chat"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "turboNotifyWhatsapp",
+        "label": "WhatsApp by Turbo Notify"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test \"out/test/*.test.js\"",
+    "package": "npm run build && npx --yes @vscode/vsce@4.1.1 package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.101.0",
+    "typescript": "^5.9.0"
+  }
+}
