@@ -13,7 +13,7 @@
 #        VSCE_PAT  Azure DevOps personal access token, organization "All accessible organizations",
 #                  scope Marketplace > Manage, for the Marketplace publisher "turbo-notify".
 #        OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once
-#                  with `npx ovsx create-namespace turbo-notify -p <token>`, and the account must have signed the
+#                  with `OVSX_PAT=<token> npx ovsx create-namespace turbo-notify`, and the account must have signed the
 #                  Eclipse publisher agreement).
 #      On that environment also set "Deployment branches and tags" to selected tags with the pattern *.*.*, so no
 #      workflow on a branch can reach the secrets, and add a tag ruleset that limits who can create tags matching
