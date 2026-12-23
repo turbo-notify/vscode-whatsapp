@@ -7,7 +7,7 @@ Send and read WhatsApp messages from your own number, right in VS Code agent cha
 ## Get started
 
 1. **Install this extension.** The server `WhatsApp by Turbo Notify` appears in your MCP server list (`MCP: List Servers`, or the **MCP Servers** section of the Extensions view).
-2. **Sign in.** The first time the agent uses it, VS Code opens the Turbo Notify sign-in in your browser. Sign in or create an account at [dashboard.turbonotify.com](https://dashboard.turbonotify.com), then approve access.
+2. **Sign in.** The first time the agent uses it, VS Code opens the Turbo Notify sign-in in your browser. Sign in or create an account at [dashboard.turbonotify.com](https://dashboard.turbonotify.com), then approve access. Only an owner or an admin of the organization can approve the connection: a member asks one of them to connect.
 3. **Link your WhatsApp number**, if you have not yet. In the dashboard open **Numbers**, then **Connect main number**, and follow the steps on your phone (WhatsApp, Linked devices).
 4. **Try it.** Open the chat in Agent mode and ask: "List my WhatsApp numbers on Turbo Notify." This only reads.
 
