@@ -15,7 +15,12 @@
 #        OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once
 #                  with `npx ovsx create-namespace turbo-notify -p <token>`, and the account must have signed the
 #                  Eclipse publisher agreement).
-#   2. Releasing: update the version in package.json and CHANGELOG.md, commit, then push a tag that equals the
+#      On that environment also set "Deployment branches and tags" to selected tags with the pattern *.*.*, so no
+#      workflow on a branch can reach the secrets, and add a tag ruleset that limits who can create tags matching
+#      *.*.*. Before approving a run, check that its commit is the reviewed head of main.
+#   2. A publish that failed half way (for example Open VSX before the Eclipse agreement is signed) is re-run from the
+#      same tag: both store commands use --skip-duplicate, so a version a store already holds is not an error.
+#   3. Releasing: update the version in package.json and CHANGELOG.md, commit, then push a tag that equals the
 #      version (for example 1.5.16). The workflow stops if the tag and the version differ.
 
 name: Publish
@@ -77,11 +82,11 @@ jobs:
           name: vsix
 
       - name: Publish to the Visual Studio Marketplace
-        run: npx --no-install vsce publish --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
+        run: npx --no-install vsce publish --skip-duplicate --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
       - name: Publish to Open VSX
-        run: npx --no-install ovsx publish "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
+        run: npx --no-install ovsx publish --skip-duplicate "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
