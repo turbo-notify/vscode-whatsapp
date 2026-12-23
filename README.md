@@ -25,7 +25,7 @@ Each action is a tool the agent asks permission for in the chat, and sends only 
 
 ## Other agents and editors
 
-The same server works in other agents and editors. See the [setup pages](https://docs.turbonotify.com/en/agents/overview/).
+The same server can be added to other agents and editors. See the [setup pages](https://docs.turbonotify.com/en/agents/overview/).
 
 ## Privacy
 
