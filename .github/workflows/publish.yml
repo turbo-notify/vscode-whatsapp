@@ -2,16 +2,18 @@
 # (VS Code) and to Open VSX (Cursor, Windsurf, VSCodium and other editors built on VS Code).
 # Do not publish from a local machine.
 #
-# Two jobs, so the tokens are never present while code is built or tested:
+# Two jobs, so the credentials are never present while code is built or tested:
 #   build    no secrets: installs the pinned tree, lints, tests, packages, uploads the .vsix.
-#   publish  holds the tokens, behind the GitHub environment "publish" (set required reviewers on it): installs
-#            the same pinned tree with install scripts off and runs only the two store tools from it.
+#   publish  behind the GitHub environment "publish" (required reviewers on it): installs the same pinned tree
+#            with install scripts off and runs only the two store tools from it. The Marketplace is reached with
+#            trusted publishing (OpenID Connect, no token stored); Open VSX with its access token.
 #
 # One-time setup, by the owner:
-#   1. Settings > Environments > New environment "publish", with the owner as required reviewer, and these
-#      environment secrets:
-#        VSCE_PAT  Azure DevOps personal access token, organization "All accessible organizations",
-#                  scope Marketplace > Manage, for the Marketplace publisher "turbo-notify".
+#   1. Marketplace: on https://marketplace.visualstudio.com/manage, publisher "turbo-notify" > Trusted Publishing >
+#      Create a policy: provider GitHub Actions, owner turbo-notify, repository vscode-whatsapp, workflow publish.yml,
+#      environment publish. No Azure subscription, no Azure DevOps organization and no token are needed.
+#      Settings > Environments > New environment "publish", with the owner as required reviewer, and this
+#      environment secret:
 #        OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once
 #                  with `OVSX_PAT=<token> npx ovsx create-namespace turbo-notify`, and the account must have signed the
 #                  Eclipse publisher agreement).
@@ -67,6 +69,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: publish
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -82,9 +87,7 @@ jobs:
           name: vsix
 
       - name: Publish to the Visual Studio Marketplace
-        run: npx --no-install vsce publish --skip-duplicate --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
 
       - name: Publish to Open VSX
         run: npx --no-install ovsx publish --skip-duplicate "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
