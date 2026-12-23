@@ -13,6 +13,8 @@ Send and read WhatsApp messages from your own number, right in VS Code agent cha
 
 You need VS Code 1.101 or newer and a Turbo Notify account with a connected number ([quickstart](https://docs.turbonotify.com/en/guides/quickstart/)).
 
+Status: the extension installs and registers the server in VS Code. The browser sign-in inside VS Code was not yet run end to end by the project.
+
 ## What the agent can do
 
 - Send text, pictures, documents, locations, reactions and replies.
@@ -21,9 +23,9 @@ You need VS Code 1.101 or newer and a Turbo Notify account with a connected numb
 
 Each action is a tool the agent asks permission for in the chat, and sends only what you ask. Sending counts against the message quota of your plan.
 
-## Other editors and agents
+## Other agents and editors
 
-The same server works in Cursor, Windsurf, Claude Code, Codex and others. See the [setup pages](https://docs.turbonotify.com/en/agents/overview/). This extension is also published on Open VSX for editors that do not use the Microsoft Marketplace.
+The same server works in other agents and editors. See the [setup pages](https://docs.turbonotify.com/en/agents/overview/).
 
 ## Privacy
 
