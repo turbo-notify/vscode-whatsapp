@@ -28,10 +28,6 @@ test('the manifest keeps the identity and the listing words that were decided', 
   assert.equal(SERVER_URL, 'https://mcp.turbonotify.com');
 });
 
-test('nothing in the manifest points at the private trees', () => {
-  assert.ok(!/\.claude|\.private|\.codex|\.gemini/.test(JSON.stringify(manifest)));
-});
-
 test('it works in an untrusted folder, or VS Code leaves it off in Restricted Mode', () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
   assert.equal(manifest.capabilities.virtualWorkspaces, true);

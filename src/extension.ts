@@ -10,6 +10,10 @@ export function activate(context: vscode.ExtensionContext): void {
       return [new vscode.McpHttpServerDefinition(data.label, vscode.Uri.parse(data.url), {}, data.version)];
     },
   };
+  // An editor built on VS Code that does not implement the MCP provider API has nothing to register: stay quiet.
+  if (typeof vscode.lm?.registerMcpServerDefinitionProvider !== 'function') {
+    return;
+  }
   context.subscriptions.push(vscode.lm.registerMcpServerDefinitionProvider(PROVIDER_ID, provider));
 }
 
