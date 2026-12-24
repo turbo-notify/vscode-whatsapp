@@ -34,3 +34,4 @@ The extension has no settings, collects nothing and makes no network call of its
 ## About
 
 Turbo Notify is an independent service. It is not affiliated with, endorsed by or sponsored by WhatsApp or Meta, and WhatsApp may restrict numbers that break its terms. Source code: [github.com/turbo-notify/vscode-whatsapp](https://github.com/turbo-notify/vscode-whatsapp), MIT license.
+Published as `turbo-notify.whatsapp`: the publisher `turbo-notify` on the Visual Studio Marketplace and the namespace `turbo-notify` on Open VSX, both from this repository by the release workflow.
