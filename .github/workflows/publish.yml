@@ -6,17 +6,16 @@
 #   build    no secrets: installs the pinned tree, lints, tests, packages, uploads the .vsix.
 #   publish  behind the GitHub environment "publish" (required reviewers on it): installs the same pinned tree
 #            with install scripts off and runs only the two store tools from it. The Marketplace is reached with
-#            trusted publishing (OpenID Connect, no token stored); Open VSX with its access token.
+#            trusted publishing (OpenID Connect, no token stored), and so is Open VSX.
 #
 # One-time setup, by the owner:
 #   1. Marketplace: on https://marketplace.visualstudio.com/manage, publisher "turbo-notify" > Trusted Publishing >
 #      Create a policy: provider GitHub Actions, owner turbo-notify, repository vscode-whatsapp, workflow publish.yml,
 #      environment publish. No Azure subscription, no Azure DevOps organization and no token are needed.
-#      Settings > Environments > New environment "publish", with the owner as required reviewer, and this
-#      environment secret:
-#        OVSX_PAT  Access token of open-vsx.org for the namespace "turbo-notify" (the namespace is created once
-#                  with `OVSX_PAT=<token> npx ovsx create-namespace turbo-notify`, and the account must have signed the
-#                  Eclipse publisher agreement).
+#      Open VSX: on https://open-vsx.org/user-settings/namespaces/turbo-notify > Trusted Publishers > GitHub: the
+#      extension whatsapp, owner turbo-notify, repository vscode-whatsapp, workflow publish.yml, environment publish
+#      (the namespace must be verified first). No token is stored.
+#      Settings > Environments > New environment "publish", with the owner as required reviewer.
 #      On that environment also set "Deployment branches and tags" to selected tags with the pattern *.*.*, so no
 #      workflow on a branch can reach the secrets, and add a tag ruleset that limits who can create tags matching
 #      *.*.*. Before approving a run, check that its commit is the reviewed head of main.
@@ -90,6 +89,4 @@ jobs:
         run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath "whatsapp-${GITHUB_REF_NAME}.vsix"
 
       - name: Publish to Open VSX
-        run: npx --no-install ovsx publish --skip-duplicate "whatsapp-${GITHUB_REF_NAME}.vsix" -p "$OVSX_PAT"
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --no-install ovsx publish --trusted-publishing --skip-duplicate "whatsapp-${GITHUB_REF_NAME}.vsix"

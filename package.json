@@ -2,7 +2,7 @@
   "name": "whatsapp",
   "displayName": "WhatsApp by Turbo Notify",
   "description": "Send and read WhatsApp messages from your own number in VS Code agent chat: answer customers, send reminders, read groups. Sign in with your account, no API key.",
-  "version": "1.5.15",
+  "version": "1.5.16",
   "publisher": "turbo-notify",
   "license": "MIT",
   "icon": "images/icon.png",
